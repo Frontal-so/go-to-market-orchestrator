@@ -585,5 +585,90 @@ class RoundEightRegressions(unittest.TestCase):
             self.assertIsNone(self.cat(cmd), cmd)
 
 
+class GmailAndCalendarConnectors(unittest.TestCase):
+    """The 49 tool names of Claude's Gmail, Google Calendar and Google Sheets connectors,
+    read live on 2026-12-04, with mode block-sends and extra_servers gmail,calendar."""
+
+    BLOCK = {"CLAUDE_PLUGIN_OPTION_MODE": "block-sends", "CLAUDE_PLUGIN_OPTION_EXTRA_SERVERS": "gmail,calendar"}
+    EXPECTED = {
+        "claude_ai_Gmail": {
+            "apply_sensitive_message_label": "ask", "apply_sensitive_thread_label": "ask",
+            "create_draft": "ask", "create_label": "ask", "delete_draft": "deny", "delete_label": "deny",
+            "download_gmail_attachment": None, "forward": "deny", "get_draft": None, "get_message": None,
+            "get_thread": None, "label_message": "ask", "label_thread": "ask", "list_drafts": None,
+            "list_labels": None, "mark_message_spam": "ask", "mark_thread_spam": "ask", "reply": "deny",
+            "search_threads": None, "send_message": "deny", "trash_message": "deny", "trash_thread": "deny",
+            "unlabel_message": "ask", "unlabel_thread": "ask", "unmark_message_spam": "ask",
+            "unmark_thread_spam": "ask", "untrash_message": "ask", "untrash_thread": "ask",
+            "update_draft": "ask", "update_label": "ask", "update_message_labels": "ask",
+        },
+        "claude_ai_Google_Calendar": {
+            "create_event": "ask", "delete_event": "deny", "get_event": None, "list_calendars": None,
+            "list_events": None, "respond_to_event": "deny", "search_events": None, "suggest_time": None,
+            "update_event": "ask",
+        },
+        # not in extra_servers, so nothing on Sheets is guarded
+        "claude_ai_Google_Sheets": {
+            "append_values": None, "batch_clear_values": None, "copy_sheet_to_another_spreadsheet": None,
+            "get_spreadsheet": None, "get_values": None, "insert_dimension": None, "update_formulas": None,
+            "update_spreadsheet": None, "update_values": None,
+        },
+    }
+
+    decision = ClassifyMcpTools.decision
+
+    def test_every_real_tool_name(self):
+        count = 0
+        for server, tools in self.EXPECTED.items():
+            for tool, expected in tools.items():
+                name = "mcp__%s__%s" % (server, tool)
+                with self.subTest(name):
+                    self.assertEqual(self.decision(name, **self.BLOCK), expected)
+                count += 1
+        self.assertEqual(count, 49)
+
+    def test_answering_an_invite_is_a_send(self):
+        for tool in ("respond_to_event", "rsvp_event", "rsvp", "accept_invite", "accept_invitation",
+                     "decline_event", "decline_meeting", "tentatively_accept_event", "respond_to_message",
+                     "check_and_respond"):
+            self.assertEqual(guard.classify_tool(tool), guard.SEND, tool)
+        # in the default mode it asks
+        self.assertEqual(self.decision("mcp__claude_ai_Google_Calendar__respond_to_event",
+                                       CLAUDE_PLUGIN_OPTION_EXTRA_SERVERS="gmail,calendar"), "ask")
+
+    def test_answer_words_without_an_invite_and_reports_stay_as_they_were(self):
+        for tool in ("accept_deal", "accept_quote", "decline_offer", "get_rsvp_status", "list_event_responses",
+                     "get_invitations", "list_pending_invitations", "list_accepted_invitations", "get_meeting",
+                     "get_respond_status"):
+            self.assertIsNone(guard.classify_tool(tool), tool)
+        self.assertEqual(guard.classify_tool("send_invitation"), guard.SEND)
+        self.assertEqual(guard.classify_tool("withdraw_invitation"), None)
+
+    def test_mailbox_changes_ask(self):
+        for tool in ("label_message", "label_thread", "unlabel_message", "unlabel_thread",
+                     "apply_sensitive_message_label", "apply_sensitive_thread_label", "untrash_message",
+                     "untrash_thread", "unmark_message_spam", "unmark_thread_spam", "apply_label", "label_lead",
+                     "unlabel_contact", "apply_template"):
+            self.assertEqual(guard.classify_tool(tool), guard.WRITE, tool)
+
+    def test_label_as_a_noun_or_after_a_read_verb(self):
+        for tool in ("list_labels", "get_labels", "get_label", "search_labels"):
+            self.assertIsNone(guard.classify_tool(tool), tool)
+        self.assertEqual(guard.classify_tool("delete_label"), guard.DELETE)
+        self.assertEqual(guard.classify_tool("create_label"), guard.WRITE)
+        self.assertEqual(guard.classify_tool("add_label_to_contact"), guard.WRITE)
+        # after a leading read verb, these verbs still count when they follow and/or/then
+        self.assertEqual(guard.classify_tool("get_and_label_message"), guard.WRITE)
+        self.assertEqual(guard.classify_tool("search_then_untrash_thread"), guard.WRITE)
+        self.assertIsNone(guard.classify_tool("get_label_and_thread"))
+
+    def test_existing_names_keep_their_category(self):
+        self.assertEqual(guard.classify_tool("apply_schedule_to_campaign"), guard.SEND)  # soft send still wins
+        self.assertEqual(guard.classify_tool("schedule_meeting"), guard.WRITE)
+        self.assertEqual(guard.classify_tool("trash_message"), guard.DELETE)
+        self.assertEqual(guard.classify_tool("mark_message_spam"), guard.WRITE)
+        self.assertIsNone(guard.classify_tool("get_reply_status"))
+
+
 if __name__ == "__main__":
     unittest.main()

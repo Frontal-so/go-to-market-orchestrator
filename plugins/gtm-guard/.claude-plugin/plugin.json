@@ -1,6 +1,6 @@
 {
   "name": "gtm-guard",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A best-effort check that makes Claude stop and ask before calls that look like sending email, launching a sequence, spending enrichment credits, changing CRM records or deleting data through your sales tools (MCP servers or direct API calls), even if you allowed those tools before. It matches known tool names and API hosts, so it is a safety net, not a guarantee. Keeps a log of every such call.",
   "author": {
     "name": "Frontal",

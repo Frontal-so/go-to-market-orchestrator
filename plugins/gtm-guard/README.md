@@ -4,9 +4,9 @@ A best-effort check that makes Claude stop and ask before calls that look like s
 
 | Category | Examples of tool calls it catches |
 |---|---|
-| Send | `send_email`, `reply_to_thread`, `activate_campaign`, `enable_campaign`, `resume_sequence`, `dispatch_message`, `post_tweet`, `queue_post`, `add_leads_to_campaign` and `add_to_sequence` (adding someone can start emails), `schedule_draft` on a social publisher such as Typefully (scheduling is the go-live step there) |
+| Send | `send_email`, `reply_to_thread`, `activate_campaign`, `enable_campaign`, `resume_sequence`, `dispatch_message`, `post_tweet`, `queue_post`, `add_leads_to_campaign` and `add_to_sequence` (adding someone can start emails), `schedule_draft` on a social publisher such as Typefully (scheduling is the go-live step there), `respond_to_event` and `rsvp_event` (answering an invite tells the organizer) |
 | Spend | `people_enrichment`, `reveal_phone`, `verify_email`, `find_email`, `email_finder`, `lookup_email` (credits) |
-| Write | `create_contact`, `update_deal`, `upsert_company`, `bulk_import` (CRM and sequencer records) |
+| Write | `create_contact`, `update_deal`, `upsert_company`, `bulk_import` (CRM and sequencer records), `label_message`, `untrash_message`, `unmark_message_spam` (mailbox changes, once your mail server is in `extra_servers`) |
 | Delete | `delete_lead`, `archive_record`, `remove_contact` |
 
 Reads (`get_`, `list_`, `search_`, ...) usually pass straight through, including `get_reply_status`, `list_posts` and report names such as `get_send_status` or `list_archive_records`, and so does every tool that is not a sales tool. For those, Claude Code's normal permission rules apply. A read-looking name that still holds an action word in another place (`get_or_create_contact`, `search_and_send`) asks, and so does a paid email or phone lookup, because the guard errs toward asking.

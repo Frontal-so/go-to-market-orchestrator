@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 (2026-12-04)
+
+### Fixed
+- `gtm-guard`: answering a calendar invite is now a send (`respond_to_event`, `rsvp_event`, and `accept`, `decline` or `tentatively` with an invite word such as `accept_invitation`), so `block-sends` refuses it and the default mode asks: the organizer gets the answer and it cannot be taken back. Before, it passed with no decision.
+- `gtm-guard`: Gmail mailbox changes are now writes and ask (`label_message`, `label_thread`, `unlabel_message`, `unlabel_thread`, `apply_sensitive_message_label`, `apply_sensitive_thread_label`, `untrash_message`, `untrash_thread`, `unmark_message_spam`, `unmark_thread_spam`). Before, they passed while their opposites (`mark_message_spam`, `update_message_labels`) asked. Reads such as `list_labels` and `get_label` still pass.
+- Found by running the 49 tool names of Claude's Gmail, Google Calendar and Google Sheets connectors through the guard with `block-sends` and `extra_servers=gmail,calendar`; a test now checks the decision for each of those 49 names.
+
 ## 2.0.0 (2026-11-25)
 
 A rewrite as a Claude Code plugin marketplace (`frontal-gtm`) with four plugins.

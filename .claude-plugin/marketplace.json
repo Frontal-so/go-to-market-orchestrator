@@ -2,7 +2,7 @@
   "name": "frontal-gtm",
   "owner": { "name": "Frontal", "url": "https://frontal.so" },
   "description": "Go-to-market plugins for Claude Code: an outbound pipeline, a GTM content library, Slack/Discord/webhook pings, and a best-effort guard that asks before calls that look like your sales tools sending, spending credits or changing records.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "plugins": [
     {
       "name": "gtm-outbound",
@@ -32,7 +32,7 @@
       "name": "gtm-guard",
       "source": "./plugins/gtm-guard",
       "description": "A best-effort check that makes Claude ask before sales-tool calls that look like sending email, launching sequences, spending enrichment credits, changing CRM records or deleting data, and logs each such call. A safety net, not a guarantee.",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "security",
       "tags": ["safety", "mcp", "crm", "outbound"]
     }

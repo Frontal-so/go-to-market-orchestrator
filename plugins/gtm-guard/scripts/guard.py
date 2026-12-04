@@ -82,7 +82,15 @@ _STRONG_SEND_WORDS = {"send", "forward", "launch", "activate", "publish", "enrol
 _REPLY_WORDS = {"reply"}
 # Verbs that send only in a verb position, first or after and/or/then (post_tweet,
 # queue_post), so the nouns in get_post or add_to_queue_settings do not count.
-_VERB_POSITION_SEND_WORDS = {"post", "queue", "reply"}
+# Answering an invite tells the organizer, so respond_to_event and rsvp_event send too.
+_VERB_POSITION_SEND_WORDS = {"post", "queue", "reply", "respond", "rsvp"}
+# accept_invite, decline_event, tentatively_accept_meeting: an answer the organizer sees.
+_ANSWER_WORDS = {"accept", "decline", "tentatively"}
+_INVITE_WORDS = {"event", "events", "invite", "invites", "invitation", "invitations",
+                 "meeting", "meetings"}
+# Mailbox changes that only count in a verb position (label_message, untrash_thread,
+# unmark_message_spam, apply_sensitive_message_label), so get_label or list_labels stay reads.
+_VERB_POSITION_WRITE_WORDS = {"label", "unlabel", "apply", "untrash", "unmark"}
 # Verbs that only send when the tool is about a campaign, sequence or message.
 _SOFT_SEND_WORDS = {"start", "resume", "unpause", "schedule", "push", "enable", "turn_on"}
 _CAMPAIGN_WORDS = {"campaign", "campaigns", "sequence", "sequences", "cadence", "cadences",
@@ -162,6 +170,8 @@ def classify_tool(tool: str, sequencer: bool = False, publisher: bool = False) -
         return SEND
     if verbs & _VERB_POSITION_SEND_WORDS or (words & _REPLY_WORDS and not read_leads):
         return SEND  # post_tweet, queue_post, reply_to_thread; get_reply_status is a read
+    if verbs & _ANSWER_WORDS and words & _INVITE_WORDS:
+        return SEND  # accept_invitation, decline_event: the organizer is told
     if publisher and words & _PUBLISH_WORDS and not read_leads:
         return SEND  # on a social publisher, scheduling or queueing a post makes it go live
     if words & _ADD_WORDS and words & _LEAD_WORDS and (sequencer or words & _CAMPAIGN_WORDS):
@@ -172,11 +182,11 @@ def classify_tool(tool: str, sequencer: bool = False, publisher: bool = False) -
         return SPEND
     if words & _STRONG_WRITE_WORDS:
         return WRITE
-    if read_leads:
-        return None  # get_campaign_schedule, list_tags, search_people
+    if read_leads:  # get_campaign_schedule, list_tags, search_people; get_and_label_message asks
+        return WRITE if verbs & _VERB_POSITION_WRITE_WORDS else None
     if words & _SOFT_SEND_WORDS and words & _CAMPAIGN_WORDS:
         return SEND
-    if words & _WRITE_WORDS:
+    if words & _WRITE_WORDS or verbs & _VERB_POSITION_WRITE_WORDS:
         return WRITE
     return None
 
