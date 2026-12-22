@@ -77,6 +77,8 @@ The hook scripts are Python 3.9+ with the standard library only, and the hooks c
 
 Built by [Mai-Lan Khong](https://github.com/mailankhong) at [Frontal](https://frontal.so). All companies, people and numbers in the examples are made up; any match with a real company or person is a coincidence.
 
+**Want this built and run for you?** In 30 minutes, our team talks through your stack, says where we'd start, and tells you plainly if Frontal is a fit. [Book a call](https://book.frontal.so/?utm_source=github&utm_medium=readme&utm_campaign=go-to-market-orchestrator&utm_content=call-step)
+
 ## Licence
 
 [MIT](LICENSE).
